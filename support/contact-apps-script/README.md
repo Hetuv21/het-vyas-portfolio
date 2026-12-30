@@ -1,0 +1,14 @@
+# Portfolio message delivery (optional)
+The static website works without a backend. Its default contact wizard prepares an email draft and explicitly says that nothing was sent. GitHub Pages serves static files and cannot send mail itself.
+
+## Install only when Het is ready to authorize
+1. Sign in to the intended Google account, create a new Apps Script project at https://script.google.com/, copy `Code.gs`, and use the included manifest (Project Settings → show manifest) or grant the equivalent MailApp authorization. The recipient is fixed in server code to Het's own verified Gmail. No keys or secrets belong in the public repository.
+2. Deploy → New deployment → Web app. Execute as **Me**, access **Anyone** if the account/admin allows anonymous submissions. Authorize MailApp. If anonymous web apps are blocked, keep the safe mailto fallback rather than changing Google security settings.
+3. Copy the deployed HTTPS URL in the format `https://script.google.com/macros/s/DEPLOYMENT_ID/exec` into `docs/contact-config.js`. Use the /exec URL, not /dev. Commit and publish the static source to GitHub Pages from the main branch /docs folder. Bump the config script URL revision when changing its contents.
+4. Open the live portfolio in an incognito browser, send a harmless test message as the owner, and confirm the Google result page and inbox. An accepted result means MailApp returned normally; it does not guarantee inbox delivery. Verify failure cases too. **The preview is currently unconfigured; no emails were sent or backend deployed during development.**
+
+## Transport and protections
+The final review screen offers a normal HTML form POST to the configured Google Web App in a new tab. It does not depend on cross-origin fetch/CORS or claim success based on an opaque response. Only Google's server-rendered result confirms acceptance after MailApp returns. The original draft option remains.
+The public endpoint validates all input, uses a fixed recipient and allowed subjects, restricts body lengths, rejects duplicate request IDs, uses a honeypot and basic time check, and maintains per-sender/global rate limits under a script lock. The global cap is 8 attempted messages per 10 minutes and 40 per rolling day; per normalized reply email or anonymous submissions are capped at 2 per 10 minutes and 4 per day. The email hash and random ID are retained in rolling quota state for up to 24 hours; no message contents are logged. Failed attempts count. These controls are not proof of sender identity and cannot prevent every bot or intentional denial-of-service; if abuse occurs, disable the endpoint and use mailto until a stronger server-side anti-abuse system is configured.
+
+Official guides: https://developers.google.com/apps-script/guides/web and https://developers.google.com/apps-script/reference/mail/mail-app
